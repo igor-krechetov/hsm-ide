@@ -3,14 +3,49 @@
 #include <QApplication>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
+#include <QGraphicsSceneHoverEvent>
+#include <QLoggingCategory>
 #include <QRandomGenerator>
 #include <QString>
 
 #include "model/ModelElementsFactory.hpp"
 #include "model/StateMachineModel.hpp"
+#include "model/elements/ModelRootState.hpp"
 #include "model/elements/RegularState.hpp"
+#include "view/elements/HsmStateElement.hpp"
+#include "view/models/StateMachineTreeModel.hpp"
 #include "view/theme/ThemeManager.hpp"
 #include "view/widgets/HsmGraphicsView.hpp"
+
+namespace {
+QStringList gCapturedMessages;
+QtMessageHandler gPreviousHandler = nullptr;
+
+void captureHandler(QtMsgType type, const QMessageLogContext&, const QString& msg) {
+    if (type != QtDebugMsg) {
+        gCapturedMessages.append(msg);
+    }
+}
+
+// Captures warning/critical messages even when the test runner disables them via QT_LOGGING_RULES
+struct MessageCapture {
+    MessageCapture() {
+        gCapturedMessages.clear();
+        // QT_LOGGING_RULES (set by TestMain) takes precedence over setFilterRules(), so use a filter
+        mPrevFilter = QLoggingCategory::installFilter(enableWarnings);
+        gPreviousHandler = qInstallMessageHandler(captureHandler);
+    }
+    ~MessageCapture() {
+        qInstallMessageHandler(gPreviousHandler);
+        QLoggingCategory::installFilter(mPrevFilter);
+    }
+    static void enableWarnings(QLoggingCategory* category) {
+        category->setEnabled(QtWarningMsg, true);
+        category->setEnabled(QtCriticalMsg, true);
+    }
+    QLoggingCategory::CategoryFilter mPrevFilter = nullptr;
+};
+}  // namespace
 
 class HsmGraphicsViewTest : public QObject {
     Q_OBJECT
@@ -19,6 +54,8 @@ private slots:
     void snapToGrid();
     void PropertyFirstElementOnEmptyDocumentStaysPut();
     void DeletingCompositeStateWithChildrenDoesNotCrashWarningsRefresh();
+    void TreeModelWithOptionalTransitionsLogsNoCritical();
+    void ConnectionArrowsTeardownLogsNoSceneWarnings();
 };
 
 void HsmGraphicsViewTest::snapToGrid() {
@@ -260,6 +297,64 @@ void HsmGraphicsViewTest::DeletingCompositeStateWithChildrenDoesNotCrashWarnings
     QVERIFY(view.findHsmElement(parentModel->id()).isNull());
     QVERIFY(view.findHsmElement(childModel->id()).isNull());
     QVERIFY(!view.findHsmElement(siblingModel->id()).isNull());
+}
+
+/**
+ * @brief Initial/history states without a transition are valid; building the tree must not log errors.
+ */
+void HsmGraphicsViewTest::TreeModelWithOptionalTransitionsLogsNoCritical() {
+    auto model = QSharedPointer<model::StateMachineModel>::create("Machine");
+    auto initial = model::ModelElementsFactory::createUniqueState(model::StateType::INITIAL, model->idGenerator());
+    auto history = model::ModelElementsFactory::createUniqueState(model::StateType::HISTORY, model->idGenerator());
+
+    model->root()->addChildState(initial);
+    model->root()->addChildState(history);
+
+    MessageCapture capture;
+    view::StateMachineTreeModel tree(model);
+
+    QVERIFY2(gCapturedMessages.isEmpty(), qPrintable(gCapturedMessages.join("; ")));
+}
+
+/**
+ * @brief Connection arrows removed from the scene (on move) must not be removed/added twice.
+ *
+ * Deleting an element after its arrows were hidden used to call QGraphicsScene::removeItem on
+ * arrows that were no longer in the scene; showing them again could add them twice.
+ */
+void HsmGraphicsViewTest::ConnectionArrowsTeardownLogsNoSceneWarnings() {
+    QGraphicsScene scene;
+    HsmGraphicsView view;
+    view.setScene(&scene);
+
+    model::StateMachineModel model("Machine");
+    auto stateModel = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model.idGenerator())
+                          .dynamicCast<model::RegularState>();
+    view::HsmElement* element =
+        view.createHsmElement(stateModel, "state", QPointF(100, 100), QSizeF(200, 140), model::INVALID_MODEL_ID);
+    QVERIFY(element != nullptr);
+
+    MessageCapture capture;
+
+    auto hoverAtCenter = [&]() {
+        QGraphicsSceneHoverEvent ev(QEvent::GraphicsSceneHoverEnter);
+        const QPointF center = QPointF(100, 70);
+        ev.setPos(center);
+        ev.setScenePos(element->mapToScene(center));
+        scene.sendEvent(element, &ev);
+    };
+
+    const int before = scene.items().size();
+    hoverAtCenter();                         // creates the arrows
+    QVERIFY2(scene.items().size() > before, "hover must create connection arrows");
+    const int withArrows = scene.items().size();
+    element->setPos(QPointF(300, 300));      // removes the arrows from the scene
+    QVERIFY2(scene.items().size() < withArrows, "moving must remove arrows");
+    hoverAtCenter();                         // shows them again
+    element->setPos(QPointF(400, 400));      // removes them again
+    view.deleteHsmElement(stateModel->id());  // teardown with detached arrows
+
+    QVERIFY2(gCapturedMessages.isEmpty(), qPrintable(gCapturedMessages.join("; ")));
 }
 
 #include "HsmGraphicsViewTest.moc"

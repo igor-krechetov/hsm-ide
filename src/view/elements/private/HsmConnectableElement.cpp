@@ -22,7 +22,11 @@ HsmConnectableElement::~HsmConnectableElement() {
     qDebug() << "DELETE " << this;
 
     for (const auto& direction : mArrows.keys()) {
-        scene()->removeItem(mArrows[direction]);
+        // arrows hidden earlier were already removed from the scene
+        if (scene() && (mArrows[direction]->scene() == scene())) {
+            scene()->removeItem(mArrows[direction]);
+        }
+
         mArrows[direction]->deleteLater();
     }
 
@@ -147,7 +151,11 @@ void HsmConnectableElement::createConnectionArrows() {
             // TODO: find then use
             // mArrows[direction]->setParentItem(nullptr);
             mArrows[direction]->setPos(getArrowPos(direction));
-            scene()->addItem(mArrows[direction]);
+
+            if (mArrows[direction]->scene() != scene()) {
+                scene()->addItem(mArrows[direction]);
+            }
+
             mArrows[direction]->show();
             // mArrows[direction]->deleteLater();
         }
@@ -203,7 +211,10 @@ void HsmConnectableElement::removeConnectionArrows() {
             // TODO: find then use
             // mArrows[direction]->setParentItem(nullptr);
             mArrows[direction]->hide();
-            scene()->removeItem(mArrows[direction]);
+
+            if (mArrows[direction]->scene() == scene()) {
+                scene()->removeItem(mArrows[direction]);
+            }
             // mArrows[direction]->deleteLater();
         }
 

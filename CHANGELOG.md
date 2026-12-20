@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to project will be documented in this file.
 
+## [0.25.3] - 2026-12-20
+### Fix
+- log noise: "parentNode is null" critical for initial/history states without transitions
+- log noise: QGraphicsScene removeItem/addItem warnings caused by connection arrows
+
 ## [0.25.2] - 2026-12-20
 ### Fix
 - crash when deleting a state that has nested states

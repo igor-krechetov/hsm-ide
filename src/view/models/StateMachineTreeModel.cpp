@@ -318,11 +318,17 @@ void StateMachineTreeModel::addEntryPoint(TreeNode* parentNode, const QSharedPoi
 }
 
 void StateMachineTreeModel::addInitialState(TreeNode* parentNode, const QSharedPointer<model::InitialState>& state) {
-    addModelEntity(parentNode, state->transition());
+    // the outgoing transition is optional
+    if (state->transition()) {
+        addModelEntity(parentNode, state->transition());
+    }
 }
 
 void StateMachineTreeModel::addHistoryState(TreeNode* parentNode, const QSharedPointer<model::HistoryState>& state) {
-    addModelEntity(parentNode, state->defaultTransition());
+    // the default transition is optional
+    if (state->defaultTransition()) {
+        addModelEntity(parentNode, state->defaultTransition());
+    }
 }
 
 }  // namespace view
