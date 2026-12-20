@@ -207,7 +207,11 @@ bool StateMachineModel::moveElement(const EntityID_t elementId, const EntityID_t
             QSharedPointer<RegularState> newParent =
                 (mModelRoot->id() == newParentId ? mModelRoot : mModelRoot->findRegularState(newParentId));
 
-            if (element && newParent) {
+            // Moving an element into its own subtree would create a cycle in the hierarchy.
+            const auto elementRegular = element.dynamicCast<RegularState>();
+            const bool intoOwnSubtree = elementRegular && elementRegular->findRegularState(newParentId);
+
+            if (element && newParent && !intoOwnSubtree) {
                 // block model and parent from sending childAdded signals
                 QSignalBlocker blockModel(this);
                 QSignalBlocker blockParent(currentParent.get());

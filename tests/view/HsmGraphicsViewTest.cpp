@@ -6,6 +6,9 @@
 #include <QRandomGenerator>
 #include <QString>
 
+#include "model/ModelElementsFactory.hpp"
+#include "model/StateMachineModel.hpp"
+#include "model/elements/RegularState.hpp"
 #include "view/theme/ThemeManager.hpp"
 #include "view/widgets/HsmGraphicsView.hpp"
 
@@ -15,6 +18,7 @@ class HsmGraphicsViewTest : public QObject {
 private slots:
     void snapToGrid();
     void PropertyFirstElementOnEmptyDocumentStaysPut();
+    void DeletingCompositeStateWithChildrenDoesNotCrashWarningsRefresh();
 };
 
 void HsmGraphicsViewTest::snapToGrid() {
@@ -227,6 +231,35 @@ int runHsmGraphicsViewTest(int argc, char** argv) {
 
     HsmGraphicsViewTest tc;
     return QTest::qExec(&tc, argc, argv);
+}
+
+/**
+ * @brief Deleting a composite state must not leave null entries that crash the warnings refresh.
+ *
+ * The model reports only the parent as deleted; Qt destroys the child items together with the
+ * parent item. refreshViewWarnings() (called by the controller afterwards) used to dereference
+ * the stale (null) child entries in refreshOverlapWarnings().
+ */
+void HsmGraphicsViewTest::DeletingCompositeStateWithChildrenDoesNotCrashWarningsRefresh() {
+    QGraphicsScene scene;
+    HsmGraphicsView view;
+    view.setScene(&scene);
+
+    model::StateMachineModel model("Machine");
+    auto parentModel = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model.idGenerator()).dynamicCast<model::RegularState>();
+    auto childModel = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model.idGenerator()).dynamicCast<model::RegularState>();
+    auto siblingModel = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model.idGenerator()).dynamicCast<model::RegularState>();
+
+    view.createHsmElement(parentModel, "state", QPointF(0, 0), QSizeF(400, 300), model::INVALID_MODEL_ID);
+    view.createHsmElement(childModel, "state", QPointF(10, 20), QSizeF(100, 60), parentModel->id());
+    view.createHsmElement(siblingModel, "state", QPointF(600, 0), QSizeF(200, 100), model::INVALID_MODEL_ID);
+
+    view.deleteHsmElement(parentModel->id());
+    view.refreshViewWarnings();  // crashed (null HsmElement*) before the fix
+
+    QVERIFY(view.findHsmElement(parentModel->id()).isNull());
+    QVERIFY(view.findHsmElement(childModel->id()).isNull());
+    QVERIFY(!view.findHsmElement(siblingModel->id()).isNull());
 }
 
 #include "HsmGraphicsViewTest.moc"

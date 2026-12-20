@@ -20,6 +20,7 @@ private slots:
     void ReassignImportedIdsGivesUniqueIds();
     void ReassignImportedIdsPreservesTransitionLinks();
     void CopiedTransitionsGetValidIds();
+    void MoveElementIntoOwnDescendantIsRejected();
 };
 
 /**
@@ -354,3 +355,37 @@ int runStateMachineModelTest(int argc, char** argv) {
 }
 
 #include "StateMachineModelTest.moc"
+
+/**
+ * @brief Moving a state into itself or into its own descendant must be rejected.
+ *
+ * Such a move creates a cycle in the hierarchy; it used to recurse through childAdded until
+ * the stack overflowed.
+ */
+void StateMachineModelTest::MoveElementIntoOwnDescendantIsRejected() {
+    auto model = QSharedPointer<model::StateMachineModel>::create("Machine");
+    auto root = model->root();
+
+    auto a = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model->idGenerator())
+                 .dynamicCast<model::RegularState>();
+    auto b = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model->idGenerator())
+                 .dynamicCast<model::RegularState>();
+    auto c = model::ModelElementsFactory::createUniqueState(model::StateType::REGULAR, model->idGenerator())
+                 .dynamicCast<model::RegularState>();
+
+    root->addChildState(a);
+    a->addChildState(b);
+    b->addChildState(c);
+
+    QVERIFY(!model->moveElement(a->id(), a->id()));
+    QVERIFY(!model->moveElement(a->id(), b->id()));  // direct child
+    QVERIFY(!model->moveElement(a->id(), c->id()));  // grandchild
+
+    // hierarchy is untouched
+    QCOMPARE(root->findParentState(a->id()).data(), root.data());
+    QCOMPARE(a->findParentState(b->id()).data(), a.data());
+    QCOMPARE(b->findParentState(c->id()).data(), b.data());
+
+    // moving to an unrelated/ancestor parent still works
+    QVERIFY(model->moveElement(c->id(), a->id()));
+}

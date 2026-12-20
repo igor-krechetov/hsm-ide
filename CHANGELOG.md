@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to project will be documented in this file.
 
+## [0.25.2] - 2026-12-20
+### Fix
+- crash when deleting a state that has nested states
+- stack overflow when moving a state into its own descendant
+
 ## [0.25.1] - 2026-11-03
 ### Fix
 - text overlap in About dialog

@@ -277,6 +277,11 @@ void HsmGraphicsView::deleteHsmElement(const model::EntityID_t modelElementId) {
         delete *it;
         mElements.erase(it);
     }
+
+    // Qt destroys child items together with the deleted parent, which leaves null QPointer entries behind
+    for (auto nullIt = mElements.begin(); nullIt != mElements.end();) {
+        nullIt = nullIt.value().isNull() ? mElements.erase(nullIt) : std::next(nullIt);
+    }
 }
 
 void HsmGraphicsView::clearAllHsmElements() {
@@ -343,13 +348,14 @@ void HsmGraphicsView::refreshOverlapWarnings() {
     // full-scan and can be spatially indexed later if needed.
 
     for (view::HsmElement* element : mElements) {
-        if (element->elementType() != view::HsmElementType::TRANSITION) {
+        // entries of already destroyed items (e.g. children deleted together with their parent) are null
+        if (element && (element->elementType() != view::HsmElementType::TRANSITION)) {
             bool overlaps = false;
             const QRectF elementRect = element->sceneBoundingRect();
             const QPointer<view::HsmElement> elementParent = element->hsmParentItem();
 
             for (view::HsmElement* other : mElements) {
-                if ((other != element) && (other->elementType() != view::HsmElementType::TRANSITION)) {
+                if (other && (other != element) && (other->elementType() != view::HsmElementType::TRANSITION)) {
                     // A container the element legitimately belongs to is never a violation:
                     //  - it is the element's own parent, or
                     //  - the element is (directly/indirectly) nested inside it, or
