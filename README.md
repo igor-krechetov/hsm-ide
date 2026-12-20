@@ -21,7 +21,7 @@ Design the hierarchical state machine your problem actually needs — instead of
 - Design the full hierarchy — states, substates, transitions, history
 - Supports both generic SCXML and hsmcpp-specific features
 - Multi-document design with support for state-machine decomposition and parts reuse.
-- Export to PlantUML, PNG, and SVG
+- Visual feedback for invalid transitions, overlapping elements and duplicate state names
 - Cross-platform: Ubuntu and Windows
 
 # How it fits together
@@ -79,6 +79,7 @@ just test         # build and run the test suite
 
 # Limitations
 - hsm-ide does not implement the full SCXML specification. It targets the subset supported by hsmcpp — see the [hsmcpp SCXML documentation](https://hsmcpp.readthedocs.io/en/latest/code-generation/scxml/scxml.html) for the supported feature set.
+- Elements outside that subset (for example the standard `<parallel>` tag) are not loaded. They are skipped and listed in the warning dialog shown when a file is opened.
 
 # Documentation
 Full documentation is available at [hsmcpp.readthedocs.io](https://hsmcpp.readthedocs.io).

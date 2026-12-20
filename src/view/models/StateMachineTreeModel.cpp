@@ -65,7 +65,7 @@ void StateMachineTreeModel::setupModelData() {
         mRootNode->parent = nullptr;
 
         // Add children of root state
-        addRegularState(mRootNode, mModel->root());
+        addChildrenOfRegularState(mRootNode, mModel->root());
     }
 }
 
@@ -281,16 +281,16 @@ void StateMachineTreeModel::addModelEntity(TreeNode* parentNode, const QSharedPo
             if (state) {
                 switch (state->stateType()) {
                     case model::StateType::REGULAR:
-                        addRegularState(childNode, state.dynamicCast<model::RegularState>());
+                        addChildrenOfRegularState(childNode, state.dynamicCast<model::RegularState>());
                         break;
                     case model::StateType::ENTRYPOINT:
-                        addEntryPoint(childNode, state.dynamicCast<model::EntryPoint>());
+                        addChildrenOfEntryPoint(childNode, state.dynamicCast<model::EntryPoint>());
                         break;
                     case model::StateType::INITIAL:
-                        addInitialState(childNode, state.dynamicCast<model::InitialState>());
+                        addChildrenOfInitialState(childNode, state.dynamicCast<model::InitialState>());
                         break;
                     case model::StateType::HISTORY:
-                        addHistoryState(childNode, state.dynamicCast<model::HistoryState>());
+                        addChildrenOfHistoryState(childNode, state.dynamicCast<model::HistoryState>());
                         break;
                     default:
                         // TODO: error
@@ -305,26 +305,26 @@ void StateMachineTreeModel::addModelEntity(TreeNode* parentNode, const QSharedPo
     }
 }
 
-void StateMachineTreeModel::addRegularState(TreeNode* parentNode, const QSharedPointer<model::RegularState>& state) {
+void StateMachineTreeModel::addChildrenOfRegularState(TreeNode* parentNode, const QSharedPointer<model::RegularState>& state) {
     for (const auto& child : state->childrenEntities()) {
         addModelEntity(parentNode, child);
     }
 }
 
-void StateMachineTreeModel::addEntryPoint(TreeNode* parentNode, const QSharedPointer<model::EntryPoint>& state) {
+void StateMachineTreeModel::addChildrenOfEntryPoint(TreeNode* parentNode, const QSharedPointer<model::EntryPoint>& state) {
     for (const auto& transition : state->transitions()) {
         addModelEntity(parentNode, transition);
     }
 }
 
-void StateMachineTreeModel::addInitialState(TreeNode* parentNode, const QSharedPointer<model::InitialState>& state) {
+void StateMachineTreeModel::addChildrenOfInitialState(TreeNode* parentNode, const QSharedPointer<model::InitialState>& state) {
     // the outgoing transition is optional
     if (state->transition()) {
         addModelEntity(parentNode, state->transition());
     }
 }
 
-void StateMachineTreeModel::addHistoryState(TreeNode* parentNode, const QSharedPointer<model::HistoryState>& state) {
+void StateMachineTreeModel::addChildrenOfHistoryState(TreeNode* parentNode, const QSharedPointer<model::HistoryState>& state) {
     // the default transition is optional
     if (state->defaultTransition()) {
         addModelEntity(parentNode, state->defaultTransition());

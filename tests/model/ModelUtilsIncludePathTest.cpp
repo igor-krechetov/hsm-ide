@@ -1,4 +1,7 @@
 #include <QtTest>
+#include <QTemporaryDir>
+#include <QDir>
+#include <QFile>
 
 #include "model/ModelUtils.hpp"
 
@@ -12,6 +15,7 @@ private slots:
     void NestedIncludesChainPerFileDirectory();
     void EmptyIncludingPathLeavesRelativeIncludeUnchanged();
     void EmptyIncludePathPassesThroughUnchanged();
+    void SameFilePathMatchesDifferentSpellingsOfOneFile();
 };
 
 /**
@@ -75,6 +79,38 @@ void ModelUtilsIncludePathTest::EmptyIncludingPathLeavesRelativeIncludeUnchanged
 void ModelUtilsIncludePathTest::EmptyIncludePathPassesThroughUnchanged() {
     const QString resolved = model::resolveIncludePath("/proj/dir/main.scxml", QString());
     QCOMPARE(resolved, QString());
+}
+
+/**
+ * @brief Different spellings of one file (dot segments, symlink, relative) compare equal.
+ *
+ * Use-case: re-opening an already open file via another path must switch to its tab
+ * instead of opening a duplicate.
+ */
+void ModelUtilsIncludePathTest::SameFilePathMatchesDifferentSpellingsOfOneFile() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QDir(dir.path()).mkpath("sub");
+
+    const QString file = dir.filePath("sub/a.scxml");
+    QFile f(file);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.close();
+    QVERIFY(QFile::link(file, dir.filePath("link.scxml")));
+
+    QVERIFY(model::isSameFilePath(file, file));
+    QVERIFY(model::isSameFilePath(file, dir.filePath("sub/../sub/./a.scxml")));
+    QVERIFY(model::isSameFilePath(file, dir.filePath("link.scxml")));
+
+    const QString oldCwd = QDir::currentPath();
+    QVERIFY(QDir::setCurrent(dir.path()));
+    const bool relativeMatches = model::isSameFilePath(file, "sub/a.scxml");
+    QDir::setCurrent(oldCwd);
+    QVERIFY(relativeMatches);
+
+    QVERIFY(!model::isSameFilePath(file, dir.filePath("sub/b.scxml")));
+    QVERIFY(!model::isSameFilePath(QString(), QString()));
+    QVERIFY(!model::isSameFilePath(file, QString()));
 }
 
 int runModelUtilsIncludePathTest(int argc, char** argv) {

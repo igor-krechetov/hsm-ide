@@ -27,6 +27,23 @@ QString resolveIncludePath(const QString& includingFilePath, const QString& incl
     return resolved;
 }
 
+bool isSameFilePath(const QString& pathA, const QString& pathB) {
+    bool same = false;
+
+    if ((pathA.isEmpty() == false) && (pathB.isEmpty() == false)) {
+        const auto normalize = [](const QString& path) {
+            const QFileInfo info(path);
+            const QString canonical = info.canonicalFilePath();  // empty if the file does not exist
+
+            return canonical.isEmpty() ? QDir::cleanPath(info.absoluteFilePath()) : canonical;
+        };
+
+        same = (normalize(pathA) == normalize(pathB));
+    }
+
+    return same;
+}
+
 QString sanitiseIdentifier(const QString& input) {
     // remove all characters to make "input" compliant with C++ identifier name rules
     QString out;

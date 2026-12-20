@@ -16,10 +16,9 @@ HSM-IDE
 Overview
 ========
 
-**HSM-IDE** is a desktop application for visually designing, editing, and validating
-hierarchical state machines (HSMs) through a graphical interface. You can create, manage,
-and simulate state machines with SCXML support, and export your work for use with the
-hsmcpp library.
+**HSM-IDE** is a desktop application for visually designing and editing
+hierarchical state machines (HSMs) through a graphical interface. You can create and
+manage state machines with SCXML support and save them for use with the hsmcpp library.
 
 Compared with the general-purpose editors described in :ref:`code-generation-editors`,
 HSM-IDE is built specifically around hsmcpp: it understands hsmcpp-specific concepts
@@ -34,8 +33,8 @@ Key Features
 -  Import and export of SCXML files.
 -  Designed for both generic SCXML and hsmcpp-specific features.
 -  Multi-document design with support for includes.
--  Integrated validation and simulation tools.
--  Export to PlantUML, PNG, and SVG.
+-  Visual feedback for structurally invalid transitions, overlapping elements and
+   duplicate state names.
 -  Cross-platform: Ubuntu and Windows.
 
 

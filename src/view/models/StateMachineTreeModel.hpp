@@ -81,10 +81,10 @@ private:
     void setupModelData();
     TreeNode* nodeFromIndex(const QModelIndex& index) const;
     void addModelEntity(TreeNode* parentNode, const QSharedPointer<model::StateMachineEntity>& entity);
-    void addRegularState(TreeNode* parentNode, const QSharedPointer<model::RegularState>& state);
-    void addEntryPoint(TreeNode* parentNode, const QSharedPointer<model::EntryPoint>& state);
-    void addInitialState(TreeNode* parentNode, const QSharedPointer<model::InitialState>& state);
-    void addHistoryState(TreeNode* parentNode, const QSharedPointer<model::HistoryState>& state);
+    void addChildrenOfRegularState(TreeNode* parentNode, const QSharedPointer<model::RegularState>& state);
+    void addChildrenOfEntryPoint(TreeNode* parentNode, const QSharedPointer<model::EntryPoint>& state);
+    void addChildrenOfInitialState(TreeNode* parentNode, const QSharedPointer<model::InitialState>& state);
+    void addChildrenOfHistoryState(TreeNode* parentNode, const QSharedPointer<model::HistoryState>& state);
 
 private:
     // TODO: make shared ptr

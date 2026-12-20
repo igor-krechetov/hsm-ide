@@ -212,7 +212,7 @@ ProjectControllerPtr MainEditorController::getProjectByPath(const QString& proje
     ProjectControllerPtr project;
 
     for (const auto& ptr : mProjectControllers) {
-        if (ptr && (ptr->modelPath() == projectPath)) {
+        if (ptr && model::isSameFilePath(ptr->modelPath(), projectPath)) {
             project = ptr;
             break;
         }

@@ -51,6 +51,11 @@ QString sanitiseIdentifier(const QString& input);
 // base for its own includes.
 QString resolveIncludePath(const QString& includingFilePath, const QString& includePath);
 
+// Returns true when both paths refer to the same file. Paths are compared after
+// normalization (relative vs absolute, "." / ".." segments, symlinks for existing files).
+// Empty paths never match anything.
+bool isSameFilePath(const QString& pathA, const QString& pathB);
+
 // Reassign a fresh id from the given id generator to every entity in the subtree
 // rooted at `root` (the root state, its descendant states, and all transitions), so an
 // imported/pasted subtree can be merged into a model without colliding with existing
