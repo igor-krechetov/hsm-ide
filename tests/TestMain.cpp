@@ -29,6 +29,7 @@ int runStateMachineSerializerDeserializationTest(int argc, char** argv) __attrib
 int runAllElementsScxml2genJointTest(int argc, char** argv) __attribute__((weak));
 int runFormatDetectionTest(int argc, char** argv) __attribute__((weak));
 int runHsmGraphicsViewTest(int argc, char** argv) __attribute__((weak));
+int runStateMachineEntityViewModelTest(int argc, char** argv) __attribute__((weak));
 int runHsmGraphicsViewPropertyTest(int argc, char** argv) __attribute__((weak));
 int runHsmGraphicsViewOverlapWarningTest(int argc, char** argv) __attribute__((weak));
 int runHsmElementDragTest(int argc, char** argv) __attribute__((weak));
@@ -101,6 +102,7 @@ int main(int argc, char** argv) {
         runAllElementsScxml2genJointTest,
         runFormatDetectionTest,
         runHsmGraphicsViewTest,
+        runStateMachineEntityViewModelTest,
         runHsmGraphicsViewPropertyTest,
         runHsmGraphicsViewOverlapWarningTest,
         runHsmElementDragTest,

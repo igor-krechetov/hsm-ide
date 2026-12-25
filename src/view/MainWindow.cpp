@@ -653,10 +653,8 @@ void MainWindow::onGraphicsViewSelectionChanged() {
     // Get selected elements from graphics view
     auto selectedIds = currentView()->getSelectedElements();
 
-    if (selectedIds.size() == 1) {
-        selectModelEntityById(selectedIds.first());
-    }
-    // TODO: decide what to do with multi selection
+    // nothing or several elements selected: reset, so the previous element is not shown (and edited) anymore
+    selectModelEntityById((selectedIds.size() == 1) ? selectedIds.first() : model::INVALID_MODEL_ID);
 }
 
 void MainWindow::onModelTreeSelectionChanged(const QModelIndex& current, const QModelIndex& /*previous*/) {
@@ -875,19 +873,25 @@ void MainWindow::selectModelEntityById(model::EntityID_t id) {
         entityModel->selectEntityById(id);
     }
 
-    // Select in graphics view
-    QSignalBlocker blockerView(currentView()->scene());  // block signals from graphics scene
+    if (model::INVALID_MODEL_ID == id) {
+        // Reset only the views that follow the selection. The canvas keeps its own (empty or multi) selection.
+        QSignalBlocker blockerTree(ui->modelTree);
+        ui->modelTree->setCurrentIndex(QModelIndex());
+    } else {
+        // Select in graphics view
+        QSignalBlocker blockerView(currentView()->scene());  // block signals from graphics scene
 
-    currentView()->selectHsmElement(id);
+        currentView()->selectHsmElement(id);
 
-    // Select in modelTree
-    auto* treeModel = qobject_cast<view::StateMachineTreeModel*>(ui->modelTree->model());
-    if (treeModel) {
-        QSignalBlocker blockerTree(ui->modelTree);  // block signals from tree view
-        QModelIndex idx = treeModel->findModelEntity(id);
+        // Select in modelTree
+        auto* treeModel = qobject_cast<view::StateMachineTreeModel*>(ui->modelTree->model());
+        if (treeModel) {
+            QSignalBlocker blockerTree(ui->modelTree);  // block signals from tree view
+            QModelIndex idx = treeModel->findModelEntity(id);
 
-        if (idx.isValid()) {
-            ui->modelTree->setCurrentIndex(idx);
+            if (idx.isValid()) {
+                ui->modelTree->setCurrentIndex(idx);
+            }
         }
     }
 }

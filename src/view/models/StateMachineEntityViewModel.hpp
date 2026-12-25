@@ -64,6 +64,7 @@ public:
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
+    // INVALID_MODEL_ID (or an id not in the model) shows no properties
     void selectEntityById(const model::EntityID_t id);
     void selectEntity(const QSharedPointer<model::StateMachineEntity>& entity);
 
@@ -73,6 +74,7 @@ public:
                                         std::function<void()> commitCallback);
 
 private:
+    void refreshSelectedEntity();
     bool hasSelectedEntity() const;
     ComplexPropertyType complexTypeForProperty(const QString& key) const;
 
