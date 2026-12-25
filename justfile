@@ -38,6 +38,10 @@ test: build
     # ctest --test-dir {{BUILD_DIR}}
     ./scripts/test/ubuntu/test.sh {{BUILD_DIR}} $PWD
 
+# GUI tests on a virtual display: just gui_test scenarios | props | fuzz --actions 500 | all  (see tests/gui/README.md)
+gui_test *args: build
+    python3 tests/gui/hsm_gui_test.py {{args}}
+
 list_tests:
     ctest --test-dir {{BUILD_DIR}} -N
 
