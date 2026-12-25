@@ -38,6 +38,7 @@ set(TEST_OBJECTS
     model/elements/MultipleActionsTest.cpp
 
     view/HsmGraphicsViewTest.cpp
+    view/StateMachineEntityViewModelTest.cpp
     view/HsmGraphicsViewPropertyTest.cpp
     view/HsmGraphicsViewOverlapWarningTest.cpp
     view/HsmTransitionDuplicateRenderingPropertyTest.cpp

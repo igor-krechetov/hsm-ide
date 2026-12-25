@@ -14,7 +14,13 @@
 namespace view {
 StateMachineEntityViewModel::StateMachineEntityViewModel(const QSharedPointer<model::StateMachineModel>& model, QObject* parent)
     : QAbstractItemModel(parent)
-    , mModel(model) {}
+    , mModel(model) {
+    if (mModel) {
+        // Never keep showing (and editing) an entity that is no longer in the model. modelChanged is emitted for
+        // every add/remove (including a deleted subtree) and after undo/redo, which replaces every entity with a copy.
+        QObject::connect(mModel.data(), &model::StateMachineModel::modelChanged, this, [this]() { refreshSelectedEntity(); });
+    }
+}
 
 StateMachineEntityViewModel::~StateMachineEntityViewModel() {
     if (mEntitySignalConnection) {
@@ -327,8 +333,24 @@ QVariant StateMachineEntityViewModel::headerData(int section, Qt::Orientation or
     return res;
 }
 
+void StateMachineEntityViewModel::refreshSelectedEntity() {
+    if (mSelectedEntity && mModel && mModel->root()) {
+        const model::EntityID_t id = mSelectedEntity->id();
+        const QSharedPointer<model::StateMachineEntity> current =
+            (mModel->root()->id() == id) ? qSharedPointerCast<model::StateMachineEntity>(mModel->root())
+                                         : mModel->root()->findChild(id);
+
+        // rebuild the panel only when the shown entity was removed or replaced
+        if (current != mSelectedEntity) {
+            selectEntity(current);
+        }
+    }
+}
+
 void StateMachineEntityViewModel::selectEntityById(const model::EntityID_t id) {
-    if (mModel && mModel->root()) {
+    if (model::INVALID_MODEL_ID == id) {
+        selectEntity(nullptr);
+    } else if (mModel && mModel->root()) {
         if (mModel->root()->id() == id) {
             selectEntity(qSharedPointerCast<model::StateMachineEntity>(mModel->root()));
         } else {

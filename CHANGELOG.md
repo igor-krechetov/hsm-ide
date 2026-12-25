@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to project will be documented in this file.
 
+## [0.25.5] - 2026-12-25
+### Fix
+- property panel kept showing (and allowing edits to) a deleted state, and the last state after the selection became empty
+
 ## [0.25.4] - 2026-12-20
 ### Fix
 - opening an already open file through a different path spelling (symlink, relative path) created a second tab instead of switching to the existing one
