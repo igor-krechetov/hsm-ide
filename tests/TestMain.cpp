@@ -49,6 +49,9 @@ int runWorkspaceViewCopyDecisionTest(int argc, char** argv) __attribute__((weak)
 int runMainEditorControllerOpenProjectPropertyTest(int argc, char** argv) __attribute__((weak));
 int runProjectImportReportPropertyTest(int argc, char** argv) __attribute__((weak));
 int runDragDropUtilsPropertyTest(int argc, char** argv) __attribute__((weak));
+int runSettingsControllerTest(int argc, char** argv) __attribute__((weak));
+int runProjectControllerTest(int argc, char** argv) __attribute__((weak));
+int runModificationHistoryControllerTest(int argc, char** argv) __attribute__((weak));
 int runHsmElementDefaultSizeTest(int argc, char** argv) __attribute__((weak));
 int runHsmTransitionAnchorPreservationTest(int argc, char** argv) __attribute__((weak));
 int runHsmTransitionAnchorTest(int argc, char** argv) __attribute__((weak));
@@ -122,6 +125,9 @@ int main(int argc, char** argv) {
         runMainEditorControllerOpenProjectPropertyTest,
         runProjectImportReportPropertyTest,
         runDragDropUtilsPropertyTest,
+        runSettingsControllerTest,
+        runProjectControllerTest,
+        runModificationHistoryControllerTest,
         runHsmElementDefaultSizeTest,
         runHsmTransitionAnchorPreservationTest,
         runHsmTransitionAnchorTest,

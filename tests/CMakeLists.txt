@@ -64,6 +64,9 @@ set(TEST_OBJECTS
 
     controllers/MainEditorControllerOpenProjectPropertyTest.cpp
     controllers/ProjectImportReportPropertyTest.cpp
+    controllers/ModificationHistoryControllerTest.cpp
+    controllers/ProjectControllerTest.cpp
+    controllers/SettingsControllerTest.cpp
 )
 
 foreach(testObject ${TEST_OBJECTS})
