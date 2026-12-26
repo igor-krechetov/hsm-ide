@@ -121,15 +121,20 @@ set(VIEW_SOURCES
     controllers/IProjectController.cpp
     )
 
+# App controllers that do not depend on the executable-only code (MainWindow, ui_*.h);
+# a separate library so the unit tests can link them.
+set(CONTROLLERS_SOURCES
+    controllers/ModificationHistoryController.cpp
+    controllers/ProjectController.cpp
+    controllers/SettingsController.cpp
+)
+
 set(COMMON_SOURCES common/ObjectUtils.cpp)
 
 set(PROJECT_SOURCES
     main.cpp
 
     controllers/MainEditorController.cpp
-    controllers/ModificationHistoryController.cpp
-    controllers/ProjectController.cpp
-    controllers/SettingsController.cpp
     # controllers/RecentFilesManager.cpp
 
     view/MainWindow.cpp
@@ -148,6 +153,7 @@ set(PROJECT_SOURCES
 qt_add_library(model STATIC ${MODEL_SOURCES})
 qt_add_library(view STATIC ${VIEW_SOURCES})
 qt_add_library(common STATIC ${COMMON_SOURCES})
+qt_add_library(controllers STATIC ${CONTROLLERS_SOURCES})
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_resources(GENERATED_RESOURCE_FILES ${RESOURCE_FILES})
@@ -198,9 +204,21 @@ target_include_directories(common PRIVATE
     ${Qt${QT_VERSION_MAJOR}Core_DIR}/../../../../../.
 )
 
+target_include_directories(controllers PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/model
+    ${CMAKE_CURRENT_SOURCE_DIR}/model/elements
+    ${CMAKE_CURRENT_SOURCE_DIR}/model/private
+    ${CMAKE_CURRENT_SOURCE_DIR}/model/private/serializer
+    ${CMAKE_SOURCE_DIR}/include
+    ${Qt${QT_VERSION_MAJOR}Core_DIR}/../../../../../.
+    $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/gen>
+)
+
 target_link_libraries(model PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Widgets)
 target_link_libraries(view PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Widgets common model)
 target_link_libraries(common PUBLIC Qt${QT_VERSION_MAJOR}::Core)
+target_link_libraries(controllers PUBLIC Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Widgets model view common)
 
 target_include_directories(hsm_ide PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
                                            ${CMAKE_CURRENT_SOURCE_DIR}/model
@@ -209,7 +227,7 @@ target_include_directories(hsm_ide PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
                                            ${CMAKE_CURRENT_SOURCE_DIR}/model/private/serializer
                                            ${CMAKE_SOURCE_DIR}/include
                                            $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/gen>)
-target_link_libraries(hsm_ide PRIVATE model view common)
+target_link_libraries(hsm_ide PRIVATE controllers model view common)
 
 set_target_properties(hsm_ide PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER my.example.com

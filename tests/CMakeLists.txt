@@ -95,6 +95,7 @@ foreach(testObject ${TEST_OBJECTS})
     target_link_libraries(${testName} PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Test
+        controllers
         model
         view
     )
