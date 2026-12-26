@@ -74,6 +74,7 @@ Other handy recipes:
 ```bash
 just clean_build  # clean, then build from scratch
 just test         # build and run the test suite
+just coverage     # unit-test coverage (lcov) in ./build-coverage -> build-coverage/coverage/html/index.html
 ```
 > The default build directory is `./build`. `just build` produces the `hsm_ide` binary there.
 
