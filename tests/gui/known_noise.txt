@@ -1,0 +1,7 @@
+# Regular expressions (one per line) for application log lines the GUI tests must ignore.
+# Add a line only for a known, reported problem, and say which one.
+
+# Reported 2026-12-20, not fixed yet: dragging out of the canvas before entering it
+QGraphicsView::dragLeaveEvent: drag leave received before drag enter
+# Reported 2026-12-20, not fixed yet: inline editor committed after the view changed
+QAbstractItemView::commitData called with an editor that does not belong to this view
