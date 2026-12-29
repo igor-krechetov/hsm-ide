@@ -37,6 +37,13 @@ configure_file(
 # Flags for debug build
 # set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Og -g")
 
+# Code coverage (gcov). Used only by `just coverage` in ./build-coverage.
+option(HSM_IDE_COVERAGE "Instrument the build with --coverage" OFF)
+if(HSM_IDE_COVERAGE)
+    add_compile_options(--coverage)
+    add_link_options(--coverage)
+endif()
+
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 if(NOT WIN32)

@@ -38,6 +38,17 @@ test: build
     # ctest --test-dir {{BUILD_DIR}}
     ./scripts/test/ubuntu/test.sh {{BUILD_DIR}} $PWD
 
+# Unit-test coverage (lcov) in ./build-coverage; report: build-coverage/coverage/html/index.html
+coverage:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+    unset Qt5_DIR
+    export PATH=$PATH:~/Qt/6.8.3/gcc_64/bin
+    mkdir -p build-coverage
+    ./scripts/build/posix/configure.sh build-coverage Debug "-DHSM_IDE_COVERAGE=ON" . True True
+    ./scripts/build/posix/build.sh build-coverage Debug
+    ./scripts/test/ubuntu/unit_coverage.sh build-coverage $PWD
+
 # GUI tests on a virtual display: just gui_test scenarios | props | fuzz --actions 500 | all  (see tests/gui/README.md)
 gui_test *args: build
     python3 tests/gui/hsm_gui_test.py {{args}}
