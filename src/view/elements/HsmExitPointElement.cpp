@@ -7,8 +7,6 @@
 
 namespace view {
 
-// TODO: block outgoing connections
-
 HsmExitPointElement::HsmExitPointElement()
     : HsmRoundElement(HsmElementType::EXIT_POINT) {}
 

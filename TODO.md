@@ -4,7 +4,6 @@
 - Hierarchy rules
 - Create consts for all model element keys
 
-- Final state serialisation with event needs fixing
 - test with large HSM
 
 
